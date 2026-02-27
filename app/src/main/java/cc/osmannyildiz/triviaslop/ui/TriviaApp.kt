@@ -130,6 +130,7 @@ fun TriviaApp(
                     correctAnswers = state.correctAnswers,
                     wrongAnswers = state.wrongAnswers,
                     unansweredAnswers = state.unansweredAnswers,
+                    totalTimeSpentSeconds = state.totalTimeSpentSeconds,
                     totalQuestions = state.questions.size,
                     onPlayAgain = onPlayAgain,
                     onBackToCategories = onBackToCategories,
@@ -301,6 +302,7 @@ private fun ResultsView(
     correctAnswers: Int,
     wrongAnswers: Int,
     unansweredAnswers: Int,
+    totalTimeSpentSeconds: Int,
     totalQuestions: Int,
     onPlayAgain: () -> Unit,
     onBackToCategories: () -> Unit,
@@ -341,6 +343,7 @@ private fun ResultsView(
                 StatRow(label = "Correct", value = correctAnswers.toString())
                 StatRow(label = "Wrong", value = wrongAnswers.toString())
                 StatRow(label = "Unanswered", value = unansweredAnswers.toString())
+                StatRow(label = "Time", value = formatElapsedTime(totalTimeSpentSeconds))
                 StatRow(label = "Total", value = totalQuestions.toString())
             }
         }
@@ -486,4 +489,10 @@ private fun BrainRotTagline(text: String) {
             labelColor = Color(0xFF101010),
         ),
     )
+}
+
+private fun formatElapsedTime(totalSeconds: Int): String {
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return "%02d:%02d".format(minutes, seconds)
 }

@@ -34,6 +34,7 @@ data class TriviaUiState(
     val correctAnswers: Int = 0,
     val wrongAnswers: Int = 0,
     val unansweredAnswers: Int = 0,
+    val totalTimeSpentSeconds: Int = 0,
     val stage: GameStage = GameStage.CategorySelection,
     val errorMessage: String? = null,
 )
@@ -106,6 +107,7 @@ class TriviaViewModel(
                         correctAnswers = 0,
                         wrongAnswers = 0,
                         unansweredAnswers = 0,
+                        totalTimeSpentSeconds = 0,
                         stage = GameStage.InGame,
                     )
                 }
@@ -159,6 +161,7 @@ class TriviaViewModel(
                 correctAnswers = 0,
                 wrongAnswers = 0,
                 unansweredAnswers = 0,
+                totalTimeSpentSeconds = 0,
                 errorMessage = null,
             )
         }
@@ -170,7 +173,10 @@ class TriviaViewModel(
             while (_uiState.value.timeLeftSeconds > 0 && !_uiState.value.isAnswerRevealed) {
                 delay(1_000)
                 _uiState.update { current ->
-                    current.copy(timeLeftSeconds = (current.timeLeftSeconds - 1).coerceAtLeast(0))
+                    current.copy(
+                        timeLeftSeconds = (current.timeLeftSeconds - 1).coerceAtLeast(0),
+                        totalTimeSpentSeconds = current.totalTimeSpentSeconds + 1,
+                    )
                 }
             }
 
