@@ -14,7 +14,17 @@ class OpenTdbRepository(
     }
 
     suspend fun fetchQuestions(categoryId: Int, amount: Int = 10): List<Question> {
-        val response = apiService.getQuestions(amount = amount, categoryId = categoryId)
+        val easyResponse = apiService.getQuestions(
+            amount = amount,
+            categoryId = categoryId,
+            difficulty = "easy",
+        )
+        val response = if (easyResponse.response_code == 0 && easyResponse.results.size == amount) {
+            easyResponse
+        } else {
+            apiService.getQuestions(amount = amount, categoryId = categoryId)
+        }
+
         if (response.response_code != 0) {
             throw IllegalStateException("OpenTDB returned error code ${response.response_code}")
         }

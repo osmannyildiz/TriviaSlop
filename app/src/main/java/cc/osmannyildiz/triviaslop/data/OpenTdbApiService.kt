@@ -12,6 +12,7 @@ interface OpenTdbApiService {
         @Query("amount") amount: Int = 10,
         @Query("category") categoryId: Int,
         @Query("type") type: String = "multiple",
+        @Query("difficulty") difficulty: String? = null,
     ): OpenTdbQuestionResponse
 }
 
