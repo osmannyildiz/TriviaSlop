@@ -1,6 +1,12 @@
 package cc.osmannyildiz.triviaslop.ui
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +21,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -24,11 +32,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,17 +57,45 @@ fun TriviaApp(
     onPlayAgain: () -> Unit,
     onBackToCategories: () -> Unit,
 ) {
+    val bgTransition = rememberInfiniteTransition(label = "bg")
+    val bgRotation by bgTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 18000),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "bgRotation",
+    )
+
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     brush = Brush.linearGradient(
-                        colors = listOf(Color(0xFFFF6D00), Color(0xFFE91E63), Color(0xFF2962FF))
+                        colors = listOf(Color(0xFFFF3D00), Color(0xFFFF1744), Color(0xFF651FFF))
                     )
                 )
                 .padding(innerPadding),
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer(alpha = 0.25f)
+                    .rotate(bgRotation)
+                    .background(
+                        Brush.sweepGradient(
+                            colors = listOf(
+                                Color(0xFFFFFF00),
+                                Color(0xFF00E5FF),
+                                Color(0xFF76FF03),
+                                Color(0xFFFFFF00),
+                            )
+                        )
+                    )
+            )
+
             when {
                 state.errorMessage != null -> ErrorView(
                     message = state.errorMessage,
@@ -114,14 +153,16 @@ private fun CategorySelectionView(
     ) {
         item {
             Text(
-                text = "TriviaSlop",
+                text = "TRIVIASLOP",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Black,
                 color = Color.White,
             )
             Spacer(modifier = Modifier.height(8.dp))
+            BrainRotTagline(text = "LOCK IN AND FARM DOPAMINE")
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Pick a category. Game starts immediately with 10 rapid questions.",
+                text = "Pick a category and it instantly goes turbo: 10 questions, 10 second clock.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color.White,
             )
@@ -135,10 +176,12 @@ private fun CategorySelectionView(
                     containerColor = Color(0xFF00E5FF),
                     contentColor = Color(0xFF101010),
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(2.dp, Color(0xFFFFFF00), RoundedCornerShape(20.dp)),
             ) {
                 Text(
-                    text = category.name,
+                    text = "GO ${category.name.uppercase()}",
                     modifier = Modifier.padding(vertical = 8.dp),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
@@ -159,6 +202,17 @@ private fun QuestionView(
     onAnswerSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val timerTransition = rememberInfiniteTransition(label = "timerPulse")
+    val timerScale by timerTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 550),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "timerScale",
+    )
+
     Column(
         modifier = modifier.padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -169,16 +223,21 @@ private fun QuestionView(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Q ${questionIndex + 1} / $totalQuestions",
+                text = "ROUND ${questionIndex + 1} / $totalQuestions",
                 style = MaterialTheme.typography.titleLarge,
                 color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
             )
+            BrainRotTagline(text = if (timeLeftSeconds <= 3) "PANIC MODE" else "NO CAP TIMER")
             Text(
                 text = "$timeLeftSeconds s",
                 style = MaterialTheme.typography.titleLarge,
                 color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.graphicsLayer(
+                    scaleX = if (timeLeftSeconds <= 3) timerScale else 1f,
+                    scaleY = if (timeLeftSeconds <= 3) timerScale else 1f,
+                ),
             )
         }
 
@@ -248,6 +307,12 @@ private fun ResultsView(
     modifier: Modifier = Modifier,
 ) {
     val scorePercent = if (totalQuestions == 0) 0 else (correctAnswers * 100) / totalQuestions
+    val verdict = when {
+        scorePercent >= 90 -> "ABSOLUTE CINEMA"
+        scorePercent >= 70 -> "LOCKED IN"
+        scorePercent >= 40 -> "MILD CHAOS"
+        else -> "BRAIN LAG"
+    }
 
     Column(
         modifier = modifier.padding(20.dp),
@@ -264,13 +329,14 @@ private fun ResultsView(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = "Game Over",
+                    text = "RUN COMPLETE",
                     style = MaterialTheme.typography.headlineMedium,
                     color = Color(0xFF111111),
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                StatRow(label = "Verdict", value = verdict)
                 StatRow(label = "Score", value = "$scorePercent%")
                 StatRow(label = "Correct", value = correctAnswers.toString())
                 StatRow(label = "Wrong", value = wrongAnswers.toString())
@@ -291,7 +357,7 @@ private fun ResultsView(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
-                text = "Play Again",
+                text = "RUN IT BACK",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -309,7 +375,7 @@ private fun ResultsView(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
-                text = "Pick Another Category",
+                text = "NEW CHAOS",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -372,7 +438,7 @@ private fun LoadingView(modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Loading trivia...",
+                    text = "Cooking brain rot...",
                     color = Color(0xFF111111),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
@@ -403,4 +469,21 @@ private fun StatRow(label: String, value: String) {
             fontWeight = FontWeight.ExtraBold,
         )
     }
+}
+
+@Composable
+private fun BrainRotTagline(text: String) {
+    AssistChip(
+        onClick = {},
+        label = {
+            Text(
+                text = text,
+                fontWeight = FontWeight.Bold,
+            )
+        },
+        colors = AssistChipDefaults.assistChipColors(
+            containerColor = Color(0xFFFFFF00),
+            labelColor = Color(0xFF101010),
+        ),
+    )
 }
