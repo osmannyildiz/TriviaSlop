@@ -89,6 +89,8 @@ fun TriviaApp(
 
                 else -> ResultsView(
                     correctAnswers = state.correctAnswers,
+                    wrongAnswers = state.wrongAnswers,
+                    unansweredAnswers = state.unansweredAnswers,
                     totalQuestions = state.questions.size,
                     onPlayAgain = onPlayAgain,
                     onBackToCategories = onBackToCategories,
@@ -238,12 +240,13 @@ private fun QuestionView(
 @Composable
 private fun ResultsView(
     correctAnswers: Int,
+    wrongAnswers: Int,
+    unansweredAnswers: Int,
     totalQuestions: Int,
     onPlayAgain: () -> Unit,
     onBackToCategories: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val wrongAnswers = totalQuestions - correctAnswers
     val scorePercent = if (totalQuestions == 0) 0 else (correctAnswers * 100) / totalQuestions
 
     Column(
@@ -271,6 +274,7 @@ private fun ResultsView(
                 StatRow(label = "Score", value = "$scorePercent%")
                 StatRow(label = "Correct", value = correctAnswers.toString())
                 StatRow(label = "Wrong", value = wrongAnswers.toString())
+                StatRow(label = "Unanswered", value = unansweredAnswers.toString())
                 StatRow(label = "Total", value = totalQuestions.toString())
             }
         }
